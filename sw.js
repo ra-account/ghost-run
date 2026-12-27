@@ -1,5 +1,5 @@
 // Keeps the whole planner and the last live data on the phone, so it opens with no signal offshore.
-const C='ghost-run-c937a799',FILES=['./','index.html','ui.js','app.js','live.js','tides.js','chart.js','forecast.js','boats.js','sst.js','sstsnap.js','seafloor.jpg','logo.png','mark-white.png','icon-180.png','icon-192.png','manifest.webmanifest'];
+const C='ghost-run-90c12713',FILES=['./','index.html','ui.js','app.js','live.js','tides.js','chart.js','forecast.js','boats.js','sst.js','sstsnap.js','seafloor.jpg','logo.png','mark-white.png','icon-180.png','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n.startsWith('ghost-run-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const key=/raw\.githubusercontent\.com/.test(r.url)?r.url.split('?')[0]:r;

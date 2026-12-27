@@ -29,7 +29,7 @@ function steps(){const chrome=/CriOS|FxiOS|EdgiOS/.test(ua),at=site?'':`<li><spa
  $('howB').innerHTML=`<div class="ic">${site?'<img src="icon-180.png" alt="">':''}<p>Ghost Run gets its own icon, opens full screen, and still opens with no signal using the last forecast it loaded.</p></div>`+(and?dr:iph)+(ios||and?'':'<p class="sm">These steps are for iPhone. On Android, use Add to Home screen in the browser menu.</p>')}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;banner()});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-a2h]'))return;if(ask){const a=ask;ask=null;$('more').open&&$('more').close();a.prompt();const r=await a.userChoice.catch(()=>null);if(r?.outcome==='accepted')hide();return}steps();$('more').open&&$('more').close();open($('how'))});
-const hide=()=>{$('a2h').hidden=true;write('ghosta2h','1')};$('a2h').querySelector('.x').addEventListener('click',hide);
+const hide=()=>{$('a2h').hidden=true;write('ghosta2h','1')};$('a2h').querySelector('.cx').addEventListener('click',hide);
 function banner(){if(site&&!app&&(ios||and)&&!read('ghosta2h'))$('a2h').hidden=false}
 if(app)for(const b of document.querySelectorAll('[data-a2h]'))b.hidden=true;else banner();addEventListener('appinstalled',hide);
 
