@@ -116,6 +116,14 @@ window.BOATS=[
 ["Hatteras","65 Convertible",1987,1999,65.4,"sf","di",1674,2,1235,25,null,102000,"HMY boat guide"],
 ["Hatteras","70 Convertible",1998,2003,70,"sf","di",2000,2,1800,27,null,118000,"HMY boat guide"],
 ["Hatteras","GT63",2011,2016,63,"sf","di",1900,2,1900,35,null,102000,"HMY boat guide"],
+["Henriques","28 Express",1994,2008,28.2,"ex","di",220,2,200,26,13,null,"Salt Water Sportsman, builder's figures"],
+["Henriques","30 Express",2007,2027,30,"ex","di",330,2,380,27,30.5,16500,"Henriques specs and an owner's log with twin 380 Cummins"],
+["Henriques","35 Express / Hardtop",2000,2027,35.3,"ex","di",365,2,420,25.9,28.8,21000,"Henriques specs, burn worked out from BoatTEST's cruise and range"],
+["Henriques","42 Express / Hardtop",2006,2027,42,"ex","di",660,2,700,29.6,48,36500,"Henriques specs and Power & Motoryacht's test of the 42"],
+["Henriques","42 Express HT Bridge",2018,2027,42,"sf","di",660,2,715,28,null,38000,"Henriques specs, cruise from the 42 Express"],
+["Henriques","42 Flybridge",2006,2027,42,"sf","di",660,2,700,23,35.5,38000,"Soundings, an owner's slow cruise"],
+["Henriques","50 Express / Hardtop",2021,2027,50,"ex","di",1000,2,1150,null,null,50000,"Henriques and PowerYacht specs"],
+["Henriques","50 Sportfisherman",2021,2027,50,"sf","di",1000,2,1150,null,null,50000,"Henriques and PowerYacht specs"],
 ["Henriques","35 Maine Coaster",1978,1999,35,"sf","di",320,2,300,null,null,22000,"HMY boat guide, usual engines assumed"],
 ["Henriques","35 Flybridge",2003,2007,35,"sf","di",365,2,440,25,null,null,"HMY boat guide"],
 ["Henriques","38 Flybridge",1988,2008,38,"sf","di",415,2,435,null,null,null,"HMY boat guide, usual engines assumed"],
@@ -232,3 +240,13 @@ window.BOATS=[
 ["Yellowfin","36 Offshore",2003,2026,36.7,"cc","ob",477,3,350,27.3,22.4,14461,"Sport Fishing test"],
 ["Yellowfin","39 Offshore",2011,2026,39.7,"cc","ob",564,3,400,null,null,18500,"HMY boat guide"]
 ].map(a=>({make:a[0],model:a[1],y0:a[2],y1:a[3],L:a[4],type:a[5],eng:a[6],cap:a[7],cnt:a[8],hp:a[9],kn:a[10],gph:a[11],w:a[12],src:a[13]}));
+/* engine packages the builder has offered, or common repowers: [name, engines, hp each, published cruise if it differs] */
+window.PKG={
+"Henriques|28 Express":[["Single Cummins, 300 hp",1,300,20],["Twin Yanmar, 190 hp",2,190],["Twin Yanmar 4LHA, 200 hp",2,200],["Twin Nanni T4 repower, 270 hp",2,270]],
+"Henriques|30 Express":[["Twin Yanmar, 315 hp",2,315],["Twin Volvo D6, 370 hp",2,370],["Twin Cummins QSB, 380 hp",2,380],["Twin Yanmar 6LY, 400 hp",2,400]],
+"Henriques|35 Express / Hardtop":[["Twin Volvo, 370 hp",2,370],["Twin Yanmar or Cummins, 420 hp",2,420],["Twin Cummins QSB6.7, 425 hp",2,425],["Twin Volvo D6 or Yanmar 6LY, 440 hp",2,440],["Twin Cummins QSB6.7, 480 hp",2,480]],
+"Henriques|42 Express / Hardtop":[["Twin Cummins QSM11, 660 hp",2,660],["Twin Caterpillar C12, 700 hp",2,700],["Twin Cummins QSM11, 715 hp",2,715],["Twin Volvo D11, 725 hp",2,725],["Twin MAN, 800 hp",2,800],["Twin MAN I6, 850 hp",2,850],["Twin Volvo D13, 900 hp",2,900]],
+"Henriques|42 Express HT Bridge":[["Twin Cummins QSM11, 715 hp",2,715],["Twin Volvo D11, 725 hp",2,725],["Twin MAN I6, 850 hp",2,850],["Twin Volvo D13, 900 hp",2,900]],
+"Henriques|42 Flybridge":[["Twin Cummins QSM11, 660 hp",2,660],["Twin Caterpillar C12, 700 hp",2,700],["Twin Cummins QSM11, 715 hp",2,715],["Twin Volvo D11, 725 hp",2,725],["Twin MAN, 800 hp",2,800]],
+"Henriques|50 Express / Hardtop":[["Twin MAN V8 or Volvo D13, 1,000 hp",2,1000],["Twin Caterpillar C18, 1,050 hp",2,1050],["Twin Caterpillar C18, 1,150 hp",2,1150],["Twin MAN V8, 1,200 hp",2,1200]],
+"Henriques|50 Sportfisherman":[["Twin MAN V8 or Volvo D13, 1,000 hp",2,1000],["Twin Caterpillar C18, 1,050 hp",2,1050],["Twin Caterpillar C18, 1,150 hp",2,1150],["Twin MAN V8, 1,200 hp",2,1200]]};
