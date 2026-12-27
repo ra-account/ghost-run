@@ -7,7 +7,7 @@ A planning aid only. The chart, waypoints and currents are not for navigation.
 | --- | --- |
 | `index.html`, `app.js` | The page and the planner |
 | `boats.js` | Boat database. Add a boat by adding a line |
-| `chart.js`, `seafloor.jpg` | Seafloor (ETOPO1) and coastline (GSHHG) |
+| `chart.js`, `seafloor.jpg` | Seafloor (NOAA NCEI DEM Global Mosaic
 | `tides.js` | Tide engine, [@neaps/tide-predictor](https://github.com/openwatersio/neaps), MIT |
 | `forecast.js` | Saved forecast, used only when the live feeds can't be reached |
 | `live.js` | Loads live wind, seas and water temperature from Open-Meteo.com (CC BY 4.0) each time the page opens |

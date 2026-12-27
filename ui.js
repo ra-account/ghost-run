@@ -3,8 +3,8 @@
 const $=i=>document.getElementById(i),root=document.documentElement,mq=matchMedia('(prefers-color-scheme:light)'),site=/\.github\.io$/.test(location.hostname),URL0='https://ra-account.github.io/ghost-run/';
 const read=k=>{try{return localStorage[k]}catch(e){}},write=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 
-/* light and dark: follows the device until someone picks */
-let pick=read('ghosttheme');if(!/^(light|dark)$/.test(pick))pick='auto';
+/* light and dark: dark is standard; Auto follows the device */
+let pick=read('ghosttheme');if(!/^(light|dark|auto)$/.test(pick))pick='dark';
 function theme(){const host=root.dataset.theme,t=pick!=='auto'?pick:/^(light|dark)$/.test(host)?host:mq.matches?'light':'dark';if(root.dataset.gt!==t)root.dataset.gt=t;
  for(const b of document.querySelectorAll('[data-th]')){const v=b.dataset.th,head=b.closest('header')&&innerWidth<=700;b.setAttribute('aria-pressed',v===(head?t:pick))}
  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=t==='light'?'#f4f3ee':'#0b0d11'}
