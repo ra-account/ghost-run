@@ -108,4 +108,32 @@ window.CHL=Object.assign(Object.create(SST),{passes:[],mur:[],F:{},ready:false,l
  async get(site){let P=[];if(site){const now=Date.now(),D=[...Array(9)].map((_,d)=>new Date(now-d*864e5).toISOString().slice(0,10));P=(await Promise.all(D.map(t=>load(url('OCI_PACE_Chlorophyll_a',t),true).then(i=>({t,n:'d',v:readC(i)})).catch(()=>null)))).filter(Boolean);this.live=P.length>=4}
   if(!this.live)P=(await Promise.all((window.CHLSNAP||[]).map(([t,n,u])=>load(u).then(i=>({t,n,v:readC(i)})).catch(()=>null)))).filter(Boolean);
   P.forEach(p=>{let c=0,n=0;for(let y=130;y<H;y++)for(let x=20;x<W;x++){n++;if(p.v[y*W+x])c++}p.cov=c/n;Object.assign(p,fronts(p.v,4))});this.passes=P.filter(p=>p.cov>.03).sort((a,b)=>b.t.localeCompare(a.t));this.F={};if(this.passes.length)this.all=this.mix(0);this.ready=true;return this}});
+/* ---- sea height, from the same model as the currents: inches above or below this area's offshore average, one map a day ---- */
+const HST=[[14,24,92],[26,62,186],[44,124,222],[120,184,232],[226,232,230],[250,206,120],[242,146,52],[214,78,28],[128,26,18]];
+window.SSH=Object.assign(Object.create(SST),{passes:[],mur:[],F:{},ready:false,live:false,all:null,
+ base(){return undefined},
+ color(f){const x=cl(f,0,1)*(HST.length-1),i=Math.min(HST.length-2,x|0),t=x-i;return HST[i].map((c,k)=>Math.round(c+(HST[i+1][k]-c)*t))},
+ build(C,ll,depth){this.passes=[];this.F={};this.ready=true;this.live=C.live;if(!C.h)return this;const NX=C.NX,NY=C.NY,n=C.h.length/NX/NY,one=new Float32Array(N).fill(1),g1=gauss(one,3),deep=this.deep=new Uint8Array(N);let D=[];
+  const lat=new Float32Array(H),lon=new Float32Array(W);for(let y=0;y<H;y++)lat[y]=ll(...this.pos(y*W))[0];for(let x=0;x<W;x++)lon[x]=ll(...this.pos(x))[1];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)deep[y*W+x]=depth(lat[y],lon[x])>=600?1:0;
+  for(let d=0;d<n;d++){const G=[];let m=0,c=0;for(let i=0;i<NX*NY;i++){const v=C.h[d*NX*NY+i];G.push(v);if(v>-32768){m+=v;c++}}if(c<NX*NY*.6)continue;m/=c;const at=(i,j)=>{const v=G[cl(j,0,NY-1)*NX+cl(i,0,NX-1)];return v>-32768?v:m},cr=t=>[(-t+2*t*t-t*t*t)/2,(2-5*t*t+3*t*t*t)/2,(t+4*t*t-3*t*t*t)/2,(t*t*t-t*t)/2];
+   const v=new Float32Array(N);for(let y=0;y<H;y++){const b=cl((lat[y]-C.LA0)/C.D,0,NY-1),j=Math.min(NY-2,b|0),cy=cr(b-j);for(let x=0;x<W;x++){const a=cl((lon[x]-C.LO0)/C.D,0,NX-1),i=Math.min(NX-2,a|0),cx=cr(a-i);let s=0;for(let q=0;q<4;q++)for(let p=0;p<4;p++)s+=at(i-1+p,j-1+q)*cx[p]*cy[q];v[y*W+x]=s/25.4}}
+   const o=gauss(v,3);let a=0,k=0;for(let i=0;i<N;i++){o[i]/=g1[i];if(deep[i]){a+=o[i];k++}}a/=k||1;for(let i=0;i<N;i++)o[i]-=a;const t=new Date(C.start+'T12:00');t.setDate(t.getDate()+d);D.push({t:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),n:'h',v:o})}
+  const nw=new Date(),td=nw.getFullYear()+'-'+String(nw.getMonth()+1).padStart(2,'0')+'-'+String(nw.getDate()).padStart(2,'0'),A=D.filter(p=>p.t>=td);this.old=!A.length;this.passes=A.length?A:D.slice(-1);this.passes.forEach((p,k)=>{p.eddy=this.eddies(p.v)});return this},
+ field(k){const p=this.passes[k];return this.F[k]||(this.F[k]={t:p.v,a:new Float32Array(N).fill(1),src:new Int8Array(N).fill(k)})},
+ /* same scale both sides of average, so pale is always average water */
+ range(){const v=this.passes[0].v,s=[];for(let i=0;i<N;i+=7)if(this.deep[i])s.push(Math.abs(v[i]));s.sort((a,b)=>a-b);const m=cl(Math.ceil(s[s.length*.8|0]||6),4,14);return [-m,m]},
+ /* centers of lows and highs in water over 600 ft: the lowest or highest point within about 28 miles that stands out from the water around it */
+ eddies(v){const R=52,out=[];for(let y=3;y<H-1;y+=3)for(let x=3;x<W-1;x+=3){const i=y*W+x;if(!this.deep[i])continue;for(const sg of [-1,1]){let best=true;const z=v[i]*sg;for(let b=-R;b<=R&&best;b+=4)for(let a=-R;a<=R;a+=4){if(a*a+b*b>R*R)continue;const Y=y+b,X=x+a;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(((this.deep[j]||a*a+b*b<=576)&&v[j]*sg>z)||(v[j]*sg===z&&j<i)){best=false;break}}if(!best)continue;
+   let s=0,c=0;for(let q=0;q<24;q++){const X=Math.round(x+R*Math.cos(q*Math.PI/12)),Y=Math.round(y+R*Math.sin(q*Math.PI/12));if(X<0||Y<0||X>=W||Y>=H||!this.deep[Y*W+X])continue;s+=v[Y*W+X];c++}if(c<5||(v[i]-s/c)*sg<1.2)continue;const [px,py]=this.pos(i);out.push({low:sg<0,v:v[i],x:px,y:py,i,edge:x<9||y<9||x>W-10||y>H-10})}}return out},
+ /* inches of change across about 10 miles: a steep slope is an edge */
+ slope(px,py,k=0){const p=this.passes[k];if(!p)return 0;const x=cl(Math.round((px-X0)/2),10,W-11),y=cl(Math.round((py-Y0)/2),10,H-11),v=p.v;return Math.hypot(v[y*W+x+9]-v[y*W+x-9],v[(y+9)*W+x]-v[(y-9)*W+x])},
+ /* height lines every 2 inches, heavier every 6 */
+ lines(k){const q=this.field(k);if(q.ln)return q.ln;const v=q.t,o=['',''],S=3;let lo=1e9,hi=-1e9;for(let i=0;i<N;i++){if(v[i]<lo)lo=v[i];if(v[i]>hi)hi=v[i]}
+  for(let L=Math.ceil(lo/2)*2;L<=hi;L+=2){const nx=new Map(),segs=[],key=(e)=>e[2],P=(x1,y1,x2,y2)=>{const a=v[y1*W+x1],b=v[y2*W+x2],t=(L-a)/(b-a);return [X0+(x1+(x2-x1)*t+.5)*2,Y0+(y1+(y2-y1)*t+.5)*2,x1+'_'+y1+'_'+x2+'_'+y2]};
+   for(let y=0;y+S<H;y+=S)for(let x=0;x+S<W;x+=S){const c=[[x,y],[x+S,y],[x+S,y+S],[x,y+S]].map(([a,b])=>v[b*W+a]>=L);const n=c[0]*8+c[1]*4+c[2]*2+c[3];if(!n||n===15)continue;const T=()=>P(x,y,x+S,y),Rr=()=>P(x+S,y,x+S,y+S),Bb=()=>P(x,y+S,x+S,y+S),Ll=()=>P(x,y,x,y+S),e={1:[Ll,Bb],14:[Ll,Bb],2:[Bb,Rr],13:[Bb,Rr],3:[Ll,Rr],12:[Ll,Rr],4:[T,Rr],11:[T,Rr],6:[T,Bb],9:[T,Bb],7:[Ll,T],8:[Ll,T],5:[Ll,T,Bb,Rr],10:[Ll,Bb,T,Rr]}[n];for(let i=0;i<e.length;i+=2)segs.push([e[i](),e[i+1]()])}
+   segs.forEach((g,i)=>g.forEach(e=>{const l=nx.get(key(e));l?l.push(i):nx.set(key(e),[i])}));const used=new Uint8Array(segs.length);
+   const run=(i,e)=>{const p=[];let c=i,at=e;for(;;){const nxs=(nx.get(at[2])||[]).find(j=>!used[j]);if(nxs===undefined)break;used[nxs]=1;const g=segs[nxs];at=g[0][2]===at[2]?g[1]:g[0];p.push(at)}return p};
+   for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=1;const a=run(i,segs[i][1]),b=run(i,segs[i][0]),p=[...b.reverse(),segs[i][0],segs[i][1],...a];if(p.length<8)continue;let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);for(let n=1;n<p.length-1;n++)d+='Q'+p[n][0].toFixed(1)+' '+p[n][1].toFixed(1)+' '+((p[n][0]+p[n+1][0])/2).toFixed(1)+' '+((p[n][1]+p[n+1][1])/2).toFixed(1);const z=p[p.length-1];d+='L'+z[0].toFixed(1)+' '+z[1].toFixed(1);o[L%6===0?1:0]+=d}}
+  return q.ln=o}});
 }

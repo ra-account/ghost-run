@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Snap</title><style>body{margin:0;background:#fff}canvas{display:block}</style><canvas id="c" width="1200" height="900"></canvas><p id="p">working</p><script src="cur.js?v=snap1"></script><script>
-(async()=>{await CUR.get();const k=JSON.parse(localStorage.ghostcur2);const D=1/6,la=[],lo=[];for(let j=0;j<16;j++)for(let i=0;i<28;i++){la.push((CUR.LA0+j*D).toFixed(3));lo.push((CUR.LO0+i*D).toFixed(3))}
-const go=(a,b)=>fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+la.slice(a,b)+'&longitude='+lo.slice(a,b)+'&hourly=sea_level_height_msl,invert_barometer_height&temporal_resolution=hourly_3&past_days=2&forecast_days=3&timezone=America%2FNew_York').then(r=>r.json());
-p.textContent='wait';const A=await go(0,224);await new Promise(r=>setTimeout(r,62000));const B=await go(224,448);k.fine=[...CUR.heights(A.concat(B),448)];
-const s=JSON.stringify(k),g=c.getContext('2d');const n=s.length;g.fillStyle='#fff';g.fillRect(0,0,1200,900);const S=(String(n).padStart(8,'0')+s);const W=400;for(let i=0;i<S.length;i++){const v=S.charCodeAt(i);[v>>4,v&15].forEach((q,j)=>{const z=i*2+j,x=(z%W)*3,y=(z/W|0)*3;const l=q*16;g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(x,y,3,3)})}p.textContent='done '+n})().catch(e=>p.textContent='fail '+e+(e&&e.stack))
-</script>
