@@ -1,0 +1,28 @@
+name: Buoys and marine forecast
+# Refreshes desk.json on the ghost-data branch, which live.js reads. main is never changed.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [desk.py, .github/workflows/ghost-desk.yml]
+permissions:
+  contents: write
+concurrency: ghost-desk
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir "$RUNNER_TEMP/out"
+          python3 desk.py "$RUNNER_TEMP/out/desk.json"
+      - name: Publish as a single commit
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b ghost-data
+          git add desk.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Buoy and forecast data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ghost-data
