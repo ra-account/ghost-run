@@ -3,7 +3,7 @@
 // Model wind, seas and water: Open-Meteo (CC BY 4.0), asked for each time the page opens.
 // Buoys and National Weather Service text: desk.json on the ghost-data branch, refreshed by a GitHub Action (see desk.py).
 {
-const boot=()=>{const s=document.createElement('script');s.src='app.js?v=1164bfe7';document.body.append(s)};
+const boot=()=>{const s=document.createElement('script');s.src='app.js?v=c120e67b';document.body.append(s)};
 const site=/\.github\.io$/.test(location.hostname);
 if(!site)boot();else(async()=>{
  const F=window.FC,ok=v=>Array.isArray(v)&&v.length>20&&v.every(n=>typeof n==='number'&&isFinite(n));
