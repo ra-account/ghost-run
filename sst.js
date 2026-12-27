@@ -13,9 +13,9 @@ function read(img){const c=document.createElement('canvas');c.width=W;c.height=H
 function clean(v){const a=new Float32Array(N),o=new Float32Array(N);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!v[i])continue;let n=0;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++)if(v[i+q*W+p])n++;if(n>=7)a[i]=v[i]}
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!a[i])continue;const s=[];for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const z=a[i+q*W+p];if(z)s.push(z)}if(s.length>3){s.sort((m,n)=>m-n);o[i]=s[s.length>>1]}}return o}
 /* a break: degrees F of change across 6 cells, about 3 nautical miles, inside one pass only */
-function fronts(v){const g=new Float32Array(N),dir=new Float32Array(N),f=new Uint8Array(N),R=3,m=(x,y,h)=>{let s=0,n=0;for(let k=-1;k<2;k++){const z=h?v[(y+k)*W+x]:v[y*W+x+k];if(z){s+=z;n++}}return n>1?s/n:0};
+function fronts(v,thr=2){const g=new Float32Array(N),dir=new Float32Array(N),f=new Uint8Array(N),R=3,m=(x,y,h)=>{let s=0,n=0;for(let k=-1;k<2;k++){const z=h?v[(y+k)*W+x]:v[y*W+x+k];if(z){s+=z;n++}}return n>1?s/n:0};
  for(let y=R+1;y<H-R-1;y++)for(let x=R+1;x<W-R-1;x++){const i=y*W+x;if(!v[i])continue;const a=m(x-R,y,1),b=m(x+R,y,1),c=m(x,y-R,0),d=m(x,y+R,0);if(!a||!b||!c||!d)continue;const gx=b-a,gy=d-c;g[i]=Math.hypot(gx,gy);dir[i]=Math.atan2(gy,gx)}
- for(let y=R+2;y<H-R-2;y++)for(let x=R+2;x<W-R-2;x++){const i=y*W+x;if(g[i]<2)continue;const dx=Math.round(Math.cos(dir[i])),dy=Math.round(Math.sin(dir[i]));if(g[i]>=g[i+dy*W+dx]&&g[i]>=g[i-dy*W-dx])f[i]=1}
+ for(let y=R+2;y<H-R-2;y++)for(let x=R+2;x<W-R-2;x++){const i=y*W+x;if(g[i]<thr)continue;const dx=Math.round(Math.cos(dir[i])),dy=Math.round(Math.sin(dir[i]));if(g[i]>=g[i+dy*W+dx]&&g[i]>=g[i-dy*W-dx])f[i]=1}
  /* drop specks shorter than 6 cells */
  const seen=new Uint8Array(N);for(let i=0;i<N;i++){if(!f[i]||seen[i])continue;const q=[i];seen[i]=1;for(let k=0;k<q.length;k++)for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const j=q[k]+b*W+a;if(j>=0&&j<N&&f[j]&&!seen[j]){seen[j]=1;q.push(j)}}if(q.length<6)for(const j of q)f[j]=0}
  return {g,dir,f}}
@@ -49,8 +49,8 @@ const SST=window.SST={W,H,X0,Y0,ready:false,live:false,passes:[],mur:[],F:{},
  mix(k){const P=this.passes,v=new Float32Array(N),src=new Int8Array(N).fill(-1),f=new Uint8Array(N),g=new Float32Array(N);for(let i=0;i<N;i++)for(let j=k;j<P.length;j++)if(P[j].v[i]){v[i]=P[j].v[i];src[i]=j;f[i]=P[j].f[i];g[i]=P[j].g[i];break}return {v,src,f,g,cov:P.length?v.reduce((a,z,i)=>a+(i>130*W&&z?1:0),0)/((H-130)*W):0}},
  /* smooth temperature field at pass k: with clouds filled, or that pass alone */
  field(k,fill){const id=k+(fill?'f':'r');if(this.F[id])return this.F[id];const p=this.passes[k],q=fill?(k?this.mix(k):this.all):{v:p.v,src:p.v.map(z=>z?k:-1),f:p.f,g:p.g},b=this.base(p.t),r=new Float32Array(N),m=new Float32Array(N);
-  for(let i=0;i<N;i++)if(q.v[i]){r[i]=b?q.v[i]-b[i]:q.v[i];m[i]=1}const [o,c]=spreadOut(r,m),t=new Float32Array(N),a=new Float32Array(N);
-  for(let i=0;i<N;i++){const near=cl(c[i]/.03,0,1);t[i]=b?b[i]+o[i]*(fill?near:1):o[i];const z=cl((c[i]-.42)/.22,0,1);a[i]=fill&&b?1:fill?cl(c[i]/.004,0,1):z*z*(3-2*z)}
+  for(let i=0;i<N;i++)if(q.v[i]){r[i]=b?q.v[i]-b[i]:q.v[i];m[i]=1}const [o,c]=spreadOut(r,m),t=new Float32Array(N),a=new Float32Array(N),wd=fill&&!b?wide(m,7):null;
+  for(let i=0;i<N;i++){const near=cl(c[i]/.03,0,1);t[i]=b?b[i]+o[i]*(fill?near:1):o[i];const z=cl((c[i]-.42)/.22,0,1);a[i]=fill&&b?1:fill?Math.min(cl(c[i]/.0002,0,1),cl((wd[i]-.07)/.14,0,1)):z*z*(3-2*z)}
   return this.F[id]={t,a,src:q.src,f:q.f,g:q.g}},
  /* reading at a chart position; est is true where cloud hid the water and the value is filled */
  at(px,py,k=0,fill=true){if(!this.passes.length)return null;if(k<0)k=0;const x=(px-X0)/2-.5,y=(py-Y0)/2-.5;if(x<0||y<0||x>=W-1||y>=H-1)return null;const q=this.field(k,fill),i=(y|0)*W+(x|0),f=x-(x|0),g=y-(y|0),j=Math.round(y)*W+Math.round(x);if(q.a[j]<.35)return null;const v=q.t,t=(v[i]*(1-f)+v[i+1]*f)*(1-g)+(v[i+W]*(1-f)+v[i+W+1]*f)*g,s=q.src[j];return {t,p:this.passes[s<0?k:s],est:s<0}},
@@ -67,7 +67,7 @@ const SST=window.SST={W,H,X0,Y0,ready:false,live:false,passes:[],mur:[],F:{},
   for(let y=0;y<h;y++){const n=y&3,Y=y>>2,[b,cf]=U[n],r=[0,1,2,3].map(i=>cl(Y+b-1+i,0,H-1)),[a0,a1,a2,a3]=r.map(i=>T[i]),[b0,b1,b2,b3]=r.map(i=>A[i]),[c0,c1,c2,c3]=cf;
    for(let x=0;x<w;x++){const o=(y*w+x)*4,al=b0[x]*c0+b1[x]*c1+b2[x]*c2+b3[x]*c3;if(al<.02)continue;const v=a0[x]*c0+a1[x]*c1+a2[x]*c2+a3[x]*c3,l=cl((v-lo)*sc|0,0,1024)*3,s=this.rel?.12+.88*Math.min(1.13,this.rel[y*w+x]/216):1;d[o]=lut[l]*s;d[o+1]=lut[l+1]*s;d[o+2]=lut[l+2]*s;d[o+3]=al>=1?255:al*255}
    if(y%320===319)await new Promise(r=>setTimeout(r))}
-  g.putImageData(im,0,0);return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),fill?'image/jpeg':'image/png',.9))},
+  g.putImageData(im,0,0);return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),fill&&this.base(this.passes[k].t)?'image/jpeg':'image/png',.9))},
  /* breaks as smooth lines: [2 to 4 degrees, over 4 degrees] */
  lines(k,fill){const q=this.field(k,fill);if(q.ln)return q.ln;const f=new Uint8Array(q.f),X=new Float32Array(N),Y=new Float32Array(N),o=['',''],L=[],seen=new Uint8Array(N);
   /* keep breaks long enough to fish: 12 readings or more */
@@ -81,7 +81,7 @@ const SST=window.SST={W,H,X0,Y0,ready:false,live:false,passes:[],mur:[],F:{},
    const nb=new Map(B.map(i=>[i,[]]));for(const [,a,b] of E)if(root(a)!==root(b)){par.set(root(a),root(b));nb.get(a).push(b);nb.get(b).push(a)}
    /* walk each branch and round its corners */
    const used=new Set(),ek=(a,b)=>a<b?a+'_'+b:b+'_'+a,pt=i=>[X0+(X[i]+.5)*2,Y0+(Y[i]+.5)*2],walk=s0=>{for(const n0 of nb.get(s0)){if(used.has(ek(s0,n0)))continue;const p=[s0];let a=s0,b=n0;for(;;){used.add(ek(a,b));p.push(b);const nx=nb.get(b);if(nx.length!==2)break;const c2=nx[0]===a?nx[1]:nx[0];if(used.has(ek(b,c2)))break;a=b;b=c2}
-     if(p.length<4&&(nb.get(p[0]).length>2||nb.get(p[p.length-1]).length>2))continue;const Q=p.map(pt);let d='M'+Q[0].map(v=>v.toFixed(1)).join(' ');for(let n=1;n<Q.length-1;n++)d+='Q'+Q[n].map(v=>v.toFixed(1)).join(' ')+' '+Q[n].map((v,m)=>((v+Q[n+1][m])/2).toFixed(1)).join(' ');d+='L'+Q[Q.length-1].map(v=>v.toFixed(1)).join(' ');const g=p.reduce((t,i)=>t+q.g[i],0)/p.length;o[g>4?1:0]+=d}};
+     if(p.length<4&&(nb.get(p[0]).length>2||nb.get(p[p.length-1]).length>2))continue;const Q=p.map(pt);let d='M'+Q[0].map(v=>v.toFixed(1)).join(' ');for(let n=1;n<Q.length-1;n++)d+='Q'+Q[n].map(v=>v.toFixed(1)).join(' ')+' '+Q[n].map((v,m)=>((v+Q[n+1][m])/2).toFixed(1)).join(' ');d+='L'+Q[Q.length-1].map(v=>v.toFixed(1)).join(' ');const g=p.reduce((t,i)=>t+q.g[i],0)/p.length;o[g>(this.hv||4)?1:0]+=d}};
    for(const i of B)if(nb.get(i).length!==2)walk(i);for(const i of B)walk(i)}
   return q.ln=o},
  /* rank the breaks over canyon depths */
@@ -95,4 +95,17 @@ const SST=window.SST={W,H,X0,Y0,ready:false,live:false,passes:[],mur:[],F:{},
    const w=cl(1-Math.max(0,warm[0]-hot,hot-warm[1])/12,0,1);
    L.push({s:sc*(.55+.45*w),hot,cold,d,la:z[0],lo:z[1],tip:T.c,td:T.d,p,k,age,ot,b:(Math.atan2(Math.cos(p.dir[i]),-Math.sin(p.dir[i]))*180/Math.PI+360)%360})}});
   L.sort((a,b)=>b.s-a.s);const out=[];for(const c of L){if(out.length>=12)break;if(out.every(q=>nm([q.la,q.lo],[c.la,c.lo])>8))out.push(c)}return out}};
+/* ---- chlorophyll: NASA PACE OCI, 1 km, one pass a day. Kept as 50 + 20 log10(mg per cubic meter) ---- */
+const CK=new Map();{const K=[[147,0,108]];for(let i=0;i<47;i++)K.push([144-3*i,0,111+3*i]);K.push([0,0,252],[0,0,255]);for(let n=1;n<49;n++)K.push([0,Math.min(255,16*n/3|0),255]);for(let n=1;n<31;n++)K.push([0,255,255-8*n]);K.push([0,255,0]);for(let n=1;n<32;n++)K.push([8*n,255,0]);K.push([255,255,0]);for(let n=1;n<64;n++)K.push([255,255-4*n,0]);K.push([255,0,0]);for(let n=1;n<31;n++)K.push([255-5*n,0,0]);
+ K.forEach((c,i)=>CK.set(c[0]<<16|c[1]<<8|c[2],50+20*(-2+Math.log10(2000)*(Math.max(0,i-1)+.5)/253)))}
+function readC(img){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,W,H).data,v=new Float32Array(N);for(let i=0;i<N;i++)if(d[i*4+3]>250)v[i]=CK.get(d[i*4]<<16|d[i*4+1]<<8|d[i*4+2])||0;return clean(clean(v))}
+const CST=[[20,16,84],[24,44,150],[26,88,200],[28,140,206],[30,176,170],[40,176,104],[104,196,60],[182,208,54],[226,190,60],[206,136,48],[150,84,34],[92,48,24]];
+window.CHL=Object.assign(Object.create(SST),{passes:[],mur:[],F:{},ready:false,live:false,all:null,hv:7,
+ mg:u=>10**((u-50)/20),un:m=>50+20*Math.log10(m),
+ base(){return undefined},
+ color(f){const x=cl(f,0,1)*(CST.length-1),i=Math.min(CST.length-2,x|0),t=x-i;return CST[i].map((c,k)=>Math.round(c+(CST[i+1][k]-c)*t))},
+ range(k=0,fill=true){const q=this.field(Math.max(0,k),fill),s=[];for(let y=90;y<H;y+=2)for(let x=0;x<W;x+=3){const i=y*W+x;if(q.a[i]>.5)s.push(q.t[i])}s.sort((a,b)=>a-b);const r=u=>{const m=this.mg(u),p=10**Math.floor(Math.log10(m));return this.un(Math.round(m/p*2)/2*p)};return s.length>50?[r(s[s.length*.01|0]),r(s[s.length*.985|0])]:[30,60]},
+ async get(site){let P=[];if(site){const now=Date.now(),D=[...Array(9)].map((_,d)=>new Date(now-d*864e5).toISOString().slice(0,10));P=(await Promise.all(D.map(t=>load(url('OCI_PACE_Chlorophyll_a',t),true).then(i=>({t,n:'d',v:readC(i)})).catch(()=>null)))).filter(Boolean);this.live=P.length>=4}
+  if(!this.live)P=(await Promise.all((window.CHLSNAP||[]).map(([t,n,u])=>load(u).then(i=>({t,n,v:readC(i)})).catch(()=>null)))).filter(Boolean);
+  P.forEach(p=>{let c=0,n=0;for(let y=130;y<H;y++)for(let x=20;x<W;x++){n++;if(p.v[y*W+x])c++}p.cov=c/n;Object.assign(p,fronts(p.v,4))});this.passes=P.filter(p=>p.cov>.03).sort((a,b)=>b.t.localeCompare(a.t));this.F={};if(this.passes.length)this.all=this.mix(0);this.ready=true;return this}});
 }

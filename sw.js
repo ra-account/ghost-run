@@ -1,5 +1,5 @@
 // Keeps the whole planner on the phone (live.js keeps the last forecast), so it opens with no signal offshore.
-const C='ghost-run-0426af84',FILES=['./','index.html','ui.js','floor.js','relief.jpg','app.js','live.js','tides.js','chart.js','forecast.js','boats.js','sst.js','sstsnap.js','seafloor.jpg','logo.png','mark-white.png','icon-180.png','icon-192.png','manifest.webmanifest'];
+const C='ghost-run-e195fade',FILES=['./','index.html','ui.js','floor.js','chlsnap.js','cur.js','relief.jpg','app.js','live.js','tides.js','chart.js','forecast.js','boats.js','sst.js','sstsnap.js','seafloor.jpg','logo.png','mark-white.png','icon-180.png','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n.startsWith('ghost-run-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||/open-meteo\.com|raw\.githubusercontent\.com/.test(r.url))return;const key=r;
