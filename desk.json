@@ -1,0 +1,98 @@
+{
+ "buoys": [
+  {
+   "id": "44020",
+   "at": "3:30 pm",
+   "utc": "2027-01-02T20:30:00+00:00",
+   "wave": 1.6,
+   "per": 3.0,
+   "wind": 17.5,
+   "gust": 23.3,
+   "deg": 30.0,
+   "dir": "NNE",
+   "water": 45.3
+  },
+  {
+   "id": "44008",
+   "at": "3:30 pm",
+   "utc": "2027-01-02T20:30:00+00:00",
+   "wave": 4.3,
+   "per": 11.0,
+   "wind": 19.4,
+   "gust": 23.3,
+   "deg": 50.0,
+   "dir": "NE",
+   "water": null
+  },
+  {
+   "id": "44097",
+   "at": "3:30 pm",
+   "utc": "2027-01-02T20:30:00+00:00",
+   "wave": 4.9,
+   "per": 5.0,
+   "wind": null,
+   "gust": null,
+   "deg": null,
+   "dir": "",
+   "water": 51.6
+  },
+  {
+   "id": "44011",
+   "at": "3:30 pm",
+   "utc": "2027-01-02T20:30:00+00:00",
+   "wave": 3.3,
+   "per": 10.0,
+   "wind": 13.6,
+   "gust": 17.5,
+   "deg": 30.0,
+   "dir": "NNE",
+   "water": 48.4
+  }
+ ],
+ "nws": {
+  "alert": "Gale warning in effect from 1 am est Sunday through Monday morning.",
+  "issued": "4:03 pm Saturday",
+  "rows": [
+   [
+    "Tonight",
+    "NE winds 20 to 25 with gusts up to 30, increasing to 25 to 35 with gusts up to 40 after midnight",
+    "5 to 8"
+   ],
+   [
+    "Sunday",
+    "NE winds 30 to 40",
+    "7 to 10"
+   ],
+   [
+    "Sunday night",
+    "NE winds 30 to 40 with gusts up to 45",
+    "9 to 12"
+   ],
+   [
+    "Monday",
+    "NE winds 25 to 30 with gusts up to 35",
+    "8 to 11"
+   ],
+   [
+    "Monday night",
+    "NE winds 20 to 25 with gusts up to 30",
+    "7 to 10"
+   ],
+   [
+    "Tuesday",
+    "NE winds 20 to 25, diminishing to 15 to 20 in the afternoon",
+    "5 to 8"
+   ],
+   [
+    "Tuesday night",
+    "NE winds 10 to 15, diminishing to 5 to 10 after midnight",
+    "4 to 6"
+   ],
+   [
+    "Wednesday through Thursday night",
+    "W winds 5 to 10",
+    "3 to 5"
+   ]
+  ]
+ }
+}
